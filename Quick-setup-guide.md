@@ -1,0 +1,77 @@
+1. Set up a server with a public address; preferably, both IPv4 and IPv6.
+
+The $5/m nodes at [Linode](https://www.linode.com/lp/refer/?r=2e06503874831fe7912dc300e1e6f759e7944ea1) (**disclaimer: referral link**) should be more than enough to run tootik, but this guide should work on any [Debian](https://www.debian.org/) 11 or 12 machine.
+
+2. Register a domain and make sure your domain points to the server. Wait until `getent hosts $domain` or `nslookup $domain` returns the server's public address.
+
+[gen.xyz](https://gen.xyz/number) offers cheap domains but you can use any domain as long as it's not blocked by other ActivityPub-compatible servers instances or has bad reputation.
+
+**In every command that appears in this guide, replace `$domain` with your domain** or simply run `domain=` followed by your domain now.
+
+3. Install [Certbot](https://certbot.eff.org/) and generate a HTTPS certificate for federation:
+
+```
+sudo apt update
+sudo apt install snapd
+sudo snap install --classic certbot
+sudo ln -s /snap/bin/certbot /usr/bin/certbot
+sudo certbot certonly --standalone
+```
+
+4. Create a directory for tootik files and copy the certificate:
+
+```
+sudo mkdir /data
+sudo cp /etc/letsencrypt/live/*/fullchain.pem /data/cert.pem
+sudo cp /etc/letsencrypt/live/*/privkey.pem /data/key.pem
+```
+
+5. Create a post-renewal hook that updates the copied certificate on renewal:
+
+```
+cat << EOF | sudo tee /etc/letsencrypt/renewal-hooks/post/tootik.sh
+#!/bin/sh
+
+cp -f /etc/letsencrypt/live/*/fullchain.pem /data/cert.pem
+cp -f /etc/letsencrypt/live/*/privkey.pem /data/key.pem
+EOF
+sudo chmod 755 /etc/letsencrypt/renewal-hooks/post/tootik.sh
+```
+
+6. Generate a self-signed TLS certificate for the Gemini frontend
+
+```
+openssl ecparam -name prime256v1 -genkey -out /tmp/ec.pem
+openssl req -new -x509 -key /tmp/ec.pem -sha256 -nodes -subj "/CN=$domain" -out /data/gemini-cert.pem -keyout /data/gemini-key.pem -days 3650
+```
+
+7. Download the [Garden Fence](https://github.com/gardenfence/blocklist) blocklist:
+
+```
+curl -L https://github.com/gardenfence/blocklist/raw/main/gardenfence-mastodon.csv | sudo tee /data gardenfence-mastodon.csv
+```
+
+8. Run tootik:
+
+```
+sudo chown -R 1000:1000 /data
+sudo apt install podman
+podman run -p 443:8443 -p 1965:8965 -i -v /data:/data -w /data ghcr.io/dimkr/tootik:latest -domain $domain -blocklist /data/gardenfence-mastodon.csv 
+```
+
+9. Verify that tootik is accessible over HTTPS:
+
+```
+curl -v https://$domain
+```
+
+Output should contain:
+
+```
+< HTTP/2 301 
+< location: gemini://$domain
+```
+
+10. Verify that tootik is accessible over Gemini, with any Gemini client.
+
+If you have a graphical web browser and a Gemini client, opening https://$domain through the web browser should display a popup that asks you to use the Gemini client instead. Otherwise, fire up your Gemini client and navigate to gemini://$domain.
