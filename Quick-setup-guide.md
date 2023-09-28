@@ -64,7 +64,7 @@ podman run -p 443:8443 -p 1965:8965 -p 70:8070 -p 79:8079 -i -v /data:/data -w /
 To disable Gopher support, drop `-p 70:8070`.
 To disable Finger support, drop `-p 79:8079`.
 
-tootik writes logs to stderr.
+**tootik writes logs to stderr. Keep this shell open for troubleshooting purposes, and continue in another.**
 
 9. Verify that tootik is accessible over HTTPS:
 
@@ -81,7 +81,7 @@ Output should contain:
 
 10. Verify that tootik is accessible over Gemini, with any Gemini client.
 
-If you have a graphical web browser and a Gemini client, opening https://$domain through the web browser should display a popup that asks you to use the Gemini client instead. Otherwise, fire up your Gemini client and navigate to gemini://$domain.
+If you have a graphical web browser and a Gemini client that configures itself as the default handler for gemini:// URLs, opening https://$domain through the web browser should display a popup that asks you to use the Gemini client instead. Otherwise, fire up your Gemini client and navigate to gemini://$domain.
 
 11. Register by creating a client certificate or clicking "Sign in" and use "Find user" to verify that your instance is able to "discover" users on other servers.
 
@@ -94,3 +94,50 @@ If certificate validation fails for all outgoing requests, try to update CA cert
 12. Repeat the same check in the other direction: try to search for your user in your tootik instance (`$user@$domain`) from another ActivityPub-compatible server, then follow it and check if the other server receives new posts by your tootik user.
 
 **If you don't see any posts, check tootik's output.**
+
+13. Ask tootik to stop CTRL+c and wait.
+
+14. Add a systemd unit for tootik, to make it run at startup, restart it if it crashes, and save its log on disk (with log rotation):
+
+```
+cat << EOF > /etc/systemd/system/tootik.service
+[Unit]
+Description=tootik
+After=network.target
+
+[Service]
+ExecStart=podman run -p 443:8443 -p 1965:8965 -p 70:8070 -p 79:8079 -i -v /data:/data -w /data ghcr.io/dimkr/tootik:latest -domain $domain -blocklist gardenfence-mastodon.csv
+Restart=always
+
+[Install]
+WantedBy=multi-user.target
+EOF
+systemctl daemon-reload
+systemctl enable tootik
+systemctl start tootik
+```
+
+Now you can view tootik logs using `journalctl`, e.g.:
+
+```
+journalctl -u tootik -S '5 minutes ago' -f
+```
+
+To stop tootik:
+
+```
+systemctl stop tootik
+```
+
+To start tootik:
+
+```
+systemctl start tootik
+```
+
+To update and restart tootik:
+
+```
+podman pull ghcr.io/dimkr/tootik:latest
+systemctl restart tootik
+```
