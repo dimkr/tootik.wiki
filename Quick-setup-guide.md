@@ -56,7 +56,7 @@ curl -L https://github.com/gardenfence/blocklist/raw/main/gardenfence-mastodon.c
 ```
 sudo chown -R 1000:1000 /data
 sudo apt install podman
-podman run -p 443:8443 -p 1965:8965 -i -v /data:/data -w /data ghcr.io/dimkr/tootik:latest -domain $domain -blocklist /data/gardenfence-mastodon.csv 
+podman run -p 443:8443 -p 1965:8965 -i -v /data:/data -w /data ghcr.io/dimkr/tootik:latest -domain $domain -blocklist gardenfence-mastodon.csv 
 ```
 
 9. Verify that tootik is accessible over HTTPS:
