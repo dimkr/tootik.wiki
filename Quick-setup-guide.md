@@ -1,4 +1,4 @@
-This guide demonstrates how to set up a tootik instance that runs tootik inside a container (using a [prebuilt](https://github.com/dimkr/tootik/pkgs/container/tootik) image) and uses a free [Let's Encrypt](https://letsencrypt.org/) certificate for federation.
+This guide demonstrates how to set up a tootik instance that runs tootik inside a container (using a [prebuilt](https://github.com/dimkr/tootik/pkgs/container/tootik) image) on a cheap VPS and uses a free [Let's Encrypt](https://letsencrypt.org/) certificate for federation.
 
 1. Set up a server with a public address; preferably, both IPv4 and IPv6.
 
@@ -13,31 +13,31 @@ The $5/m nodes at [Linode](https://www.linode.com/lp/refer/?r=2e06503874831fe791
 3. Install [Certbot](https://certbot.eff.org/) and generate a HTTPS certificate for federation:
 
 ```
-sudo apt update
-sudo apt install snapd
-sudo snap install --classic certbot
-sudo ln -s /snap/bin/certbot /usr/bin/certbot
-sudo certbot certonly --standalone
+apt update
+apt install snapd
+snap install --classic certbot
+ln -s /snap/bin/certbot /usr/bin/certbot
+certbot certonly --standalone
 ```
 
 4. Create a directory for tootik files and copy the certificate:
 
 ```
-sudo mkdir /data
-sudo cp /etc/letsencrypt/live/*/fullchain.pem /data/cert.pem
-sudo cp /etc/letsencrypt/live/*/privkey.pem /data/key.pem
+mkdir /data
+cp /etc/letsencrypt/live/*/fullchain.pem /data/cert.pem
+cp /etc/letsencrypt/live/*/privkey.pem /data/key.pem
 ```
 
 5. Create a post-renewal hook that updates the copied certificate on renewal:
 
 ```
-cat << EOF | sudo tee /etc/letsencrypt/renewal-hooks/post/tootik.sh
+cat << EOF > /etc/letsencrypt/renewal-hooks/post/tootik.sh
 #!/bin/sh
 
 cp -f /etc/letsencrypt/live/*/fullchain.pem /data/cert.pem
 cp -f /etc/letsencrypt/live/*/privkey.pem /data/key.pem
 EOF
-sudo chmod 755 /etc/letsencrypt/renewal-hooks/post/tootik.sh
+chmod 755 /etc/letsencrypt/renewal-hooks/post/tootik.sh
 ```
 
 6. Generate a self-signed TLS certificate for the Gemini frontend
@@ -50,14 +50,14 @@ openssl req -new -x509 -key /tmp/ec.pem -sha256 -nodes -subj "/CN=$domain" -out 
 7. Download the [Garden Fence](https://github.com/gardenfence/blocklist) blocklist:
 
 ```
-curl -L https://github.com/gardenfence/blocklist/raw/main/gardenfence-mastodon.csv | sudo tee /data gardenfence-mastodon.csv
+curl -L https://github.com/gardenfence/blocklist/raw/main/gardenfence-mastodon.csv > /data gardenfence-mastodon.csv
 ```
 
 8. Run tootik:
 
 ```
-sudo chown -R 1000:1000 /data
-sudo apt install podman
+chown -R 1000:1000 /data
+apt install podman
 podman run -p 443:8443 -p 1965:8965 -i -v /data:/data -w /data ghcr.io/dimkr/tootik:latest -domain $domain -blocklist gardenfence-mastodon.csv 
 ```
 
