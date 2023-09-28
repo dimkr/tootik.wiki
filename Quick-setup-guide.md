@@ -52,7 +52,7 @@ openssl req -new -x509 -key /tmp/ec.pem -sha256 -nodes -subj "/CN=$domain" -out 
 7. Download the [Garden Fence](https://github.com/gardenfence/blocklist) blocklist:
 
 ```
-curl -L https://github.com/gardenfence/blocklist/raw/main/gardenfence-mastodon.csv > /data gardenfence-mastodon.csv
+curl -L https://github.com/gardenfence/blocklist/raw/main/gardenfence-mastodon.csv > /data/gardenfence-mastodon.csv
 ```
 
 8. Run tootik:
