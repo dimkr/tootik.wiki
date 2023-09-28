@@ -40,6 +40,8 @@ EOF
 chmod 755 /etc/letsencrypt/renewal-hooks/post/tootik.sh
 ```
 
+tootik monitors these files for changes and should restart its HTTPS listener automatically every time the certificate is renewed and the hook replaces the files.
+
 6. Generate a self-signed TLS certificate for the Gemini frontend
 
 ```
