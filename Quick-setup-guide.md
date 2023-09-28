@@ -6,7 +6,7 @@ The $5/m nodes at [Linode](https://www.linode.com/lp/refer/?r=2e06503874831fe791
 
 2. Register a domain and make sure your domain points to the server. Wait until `getent hosts $domain` or `nslookup $domain` returns the server's public address.
 
-[gen.xyz](https://gen.xyz/number) offers cheap domains but you can use any domain as long as it's not blocked by other ActivityPub-compatible servers instances or has bad reputation.
+[gen.xyz](https://gen.xyz/number) offers cheap domains but you can use any domain as long as it's not blocked by other ActivityPub-compatible servers or has bad reputation.
 
 **In every command that appears in this guide, replace `$domain` with your domain** or simply run `domain=` followed by your domain now.
 
