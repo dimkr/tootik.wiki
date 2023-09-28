@@ -58,8 +58,11 @@ curl -L https://github.com/gardenfence/blocklist/raw/main/gardenfence-mastodon.c
 ```
 chown -R 1000:1000 /data
 apt install podman
-podman run -p 443:8443 -p 1965:8965 -i -v /data:/data -w /data ghcr.io/dimkr/tootik:latest -domain $domain -blocklist gardenfence-mastodon.csv 
+podman run -p 443:8443 -p 1965:8965 -p 70:8070 -p 79:8079 -i -v /data:/data -w /data ghcr.io/dimkr/tootik:latest -domain $domain -blocklist gardenfence-mastodon.csv 
 ```
+
+To disable Gopher support, drop `-p 70:8070`.
+To disable Finger support, drop `-p 79:8079`.
 
 9. Verify that tootik is accessible over HTTPS:
 
