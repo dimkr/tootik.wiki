@@ -95,7 +95,7 @@ If certificate validation fails for all outgoing requests, try to update CA cert
 
 **If you don't see any posts, check tootik's output.**
 
-13. Ask tootik to stop CTRL+c and wait.
+13. Ask tootik to stop using CTRL+c and wait.
 
 14. Add a systemd unit for tootik, to make it run at startup, restart it if it crashes, and save its log on disk (with log rotation):
 
