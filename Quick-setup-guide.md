@@ -2,7 +2,7 @@ This guide demonstrates how to set up a tootik instance that runs tootik inside 
 
 1. Set up a server with a public address; preferably, both IPv4 and IPv6.
 
-The $5/m nodes at [Linode](https://www.linode.com/lp/refer/?r=2e06503874831fe7912dc300e1e6f759e7944ea1) (**disclaimer: referral link**) should be more than enough to run tootik, but this guide should work on any [Debian](https://www.debian.org/) 11 or 12 machine. (If you wish to help fund the development of tootik, use the referral link. Thank you!)
+The $5/mo nodes at [Linode](https://www.linode.com/lp/refer/?r=2e06503874831fe7912dc300e1e6f759e7944ea1) (**disclaimer: referral link**) should be more than enough to run tootik, but this guide should work on any [Debian](https://www.debian.org/) 11 or 12 machine. (If you wish to help fund the development of tootik, use the referral link. Thank you!)
 
 2. Register a domain and make sure your domain points to the server. Wait until `getent hosts $domain` or `nslookup $domain` returns the server's public address.
 
@@ -64,6 +64,8 @@ podman run -p 443:8443 -p 1965:8965 -p 70:8070 -p 79:8079 -i -v /data:/data -w /
 To disable Gopher support, drop `-p 70:8070`.
 To disable Finger support, drop `-p 79:8079`.
 
+tootik writes logs to stderr.
+
 9. Verify that tootik is accessible over HTTPS:
 
 ```
@@ -80,3 +82,15 @@ Output should contain:
 10. Verify that tootik is accessible over Gemini, with any Gemini client.
 
 If you have a graphical web browser and a Gemini client, opening https://$domain through the web browser should display a popup that asks you to use the Gemini client instead. Otherwise, fire up your Gemini client and navigate to gemini://$domain.
+
+11. Register by creating a client certificate or clicking "Sign in" and use "Find user" to verify that your instance is able to "discover" users on other servers.
+
+Once a user is discovered, you can follow this user and your instance should start receiving new posts by this user. They should appear under your user's inbox ("My radio") and under the federated feed ("FOMO from outer space"; this page is cached and may not show new posts immediately, if you already viewed it).
+
+**If you don't see any posts, check tootik's output.**
+
+If certificate validation fails for all outgoing requests, try to update CA certificates using `apt update && apt-get install --only-upgrade ca-certificates` and synchronize the server's clock using `apt install systemd-timesyncd && timedatectl set-ntp true`.
+
+12. Repeat the same check in the other direction: try to search for your user in your tootik instance (`$user@$domain`) from another ActivityPub-compatible server, then follow it and check if the other server receives new posts by your tootik user.
+
+**If you don't see any posts, check tootik's output.**
