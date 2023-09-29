@@ -1,4 +1,15 @@
-This guide demonstrates how to set up a tootik instance that runs tootik inside a container (using a [prebuilt](https://github.com/dimkr/tootik/pkgs/container/tootik) image) on a cheap VPS and uses a free [Let's Encrypt](https://letsencrypt.org/) certificate for federation.
+## Overview
+
+To install tootik, you need to:
+
+* Get a server and point a domain to it
+* Generate a valid HTTPS certificate (we're using a free [Let's Encrypt](https://letsencrypt.org/) certificate) and a Gemini certificate
+* Manually run tootik on your server (we're using a [prebuilt](https://github.com/dimkr/tootik/pkgs/container/tootik) image)
+* Verify that the Gemini frontend is accessible and works
+* Verify that federation works in both directions
+* Stop tootik and configure your machine to keep it running at all times
+
+## Steps
 
 1. Set up a server with a public address; preferably, both IPv4 and IPv6.
 
@@ -65,6 +76,8 @@ podman run --rm -p 443:8443 -p 1965:8965 -p 70:8070 -p 79:8079 -i -v /data:/data
 
 To disable Gopher support, drop `-p 70:8070`.
 To disable Finger support, drop `-p 79:8079`.
+
+To use a development build of tootik instead of a release, replace `ghcr.io/dimkr/tootik:latest` with `ghcr.io/dimkr/tootik:edge`. Use `latest` if unsure and remember which one you used, because it's not a good idea to switch from `edge` to `latest` later (i.e. a fresh development build of tootik can change the database schema and make it incompatible with the latest release).
 
 **tootik writes logs to stderr. Keep this shell open for troubleshooting purposes, and continue in another.**
 
