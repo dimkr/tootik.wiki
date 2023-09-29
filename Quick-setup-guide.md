@@ -121,7 +121,7 @@ Description=tootik
 After=network.target
 
 [Service]
-ExecStart=podman run -p 443:8443 -p 1965:8965 -p 70:8070 -p 79:8079 -i -v /data:/data -w /data ghcr.io/dimkr/tootik:latest -domain $domain -blocklist gardenfence-mastodon.csv
+ExecStart=podman run --rm -p 443:8443 -p 1965:8965 -p 70:8070 -p 79:8079 -i -v /data:/data -w /data ghcr.io/dimkr/tootik:latest -domain $domain -blocklist gardenfence-mastodon.csv
 Restart=always
 
 [Install]
