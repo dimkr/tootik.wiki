@@ -178,6 +178,7 @@ Then, to run this static executable as an unprivileged user:
 
 ```
 useradd -mr tootik
+chown -R tootik:tootik /tootik-cfg /tootik-data
 cat << EOF > /etc/systemd/system/tootik.service
 [Unit]
 Description=tootik
