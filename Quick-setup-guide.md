@@ -168,7 +168,7 @@ systemctl restart tootik
 
 ## Running tootik without a container
 
-For development and debugging, you might find it easier to run tootik directly on the host, without a container. This makes it easier to build tootik with changes you want to test, then deploy the changes.
+For development and debugging, you might find it easier to run tootik directly on the host, without a container. This makes it easier to build tootik with changes you want to test, then deploy the changes by uploading a single executable to the server.
 
 Go get started, a prebuilt static executable of the latest release can be obtained using:
 
