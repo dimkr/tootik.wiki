@@ -48,7 +48,7 @@ cat << EOF > /etc/letsencrypt/renewal-hooks/deploy/tootik.sh
 cp -f /etc/letsencrypt/live/*/fullchain.pem /tootik-cfg/https-cert.pem
 cp -f /etc/letsencrypt/live/*/privkey.pem /tootik-cfg/https-key.pem
 EOF
-chmod 755 /etc/letsencrypt/renewal-hooks/post/tootik.sh
+chmod 755 /etc/letsencrypt/renewal-hooks/deploy/tootik.sh
 ```
 
 tootik monitors these files for changes and should restart its HTTPS listener automatically every time the certificate is renewed and the hook replaces the files.
