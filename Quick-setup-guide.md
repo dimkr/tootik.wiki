@@ -165,3 +165,26 @@ To update and restart tootik:
 podman pull ghcr.io/dimkr/tootik:latest
 systemctl restart tootik
 ```
+
+## Running tootik without a container
+
+Assuming tootik is under PATH:
+
+```
+useradd -mr tootik
+cat << EOF > /etc/systemd/system/tootik.service
+[Unit]
+Description=tootik
+After=network.target
+
+[Service]
+ExecStart=tootik -domain $domain -addr :443 -gemaddr :1965 -gopheraddr :70 -fingeraddr :79 -blocklist /tootik-cfg/gardenfence-mastodon.csv -cert /tootik-cfg/https-cert.pem -key /tootik-cfg/https-key.pem -gemcert /tootik-cfg/gemini-cert.pem -gemkey /tootik-cfg/gemini-key.pem -db /tootik-data/db.sqlite3
+User=tootik
+Group=tootik
+AmbientCapabilities=CAP_NET_BIND_SERVICE
+NoNewPrivileges=true
+Restart=always
+
+[Install]
+WantedBy=multi-user.target
+```
