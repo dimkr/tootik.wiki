@@ -168,7 +168,9 @@ systemctl restart tootik
 
 ## Running tootik without a container
 
-A prebuilt static executable of the latest release can be obtained using:
+For development and debugging, you might find it easier to run tootik directly on the host, without a container. This makes it easier to build tootik with changes you want to test, then deploy the changes.
+
+Go get started, a prebuilt static executable of the latest release can be obtained using:
 
 ```
 curl -L https://github.com/dimkr/tootik/releases/latest/download/tootik -o /usr/local/bin/tootik
@@ -195,4 +197,6 @@ Restart=always
 [Install]
 WantedBy=multi-user.target
 EOF
+systemctl daemon-reload
+systemctl restart tootik
 ```
