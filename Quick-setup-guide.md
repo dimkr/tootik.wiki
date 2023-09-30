@@ -34,19 +34,19 @@ certbot certonly --standalone
 4. Create a directory for tootik files and copy the certificate:
 
 ```
-mkdir /data
-cp /etc/letsencrypt/live/*/fullchain.pem /data/cert.pem
-cp /etc/letsencrypt/live/*/privkey.pem /data/key.pem
+mkdir /tootik-cfg
+cp /etc/letsencrypt/live/*/fullchain.pem /tootik-cfg/https-cert.pem
+cp /etc/letsencrypt/live/*/privkey.pem /tootik-cfg/https-key.pem
 ```
 
 5. Create a post-renewal hook that updates the copied certificate on renewal:
 
 ```
-cat << EOF > /etc/letsencrypt/renewal-hooks/post/tootik.sh
+cat << EOF > /etc/letsencrypt/renewal-hooks/deploy/tootik.sh
 #!/bin/sh
 
-cp -f /etc/letsencrypt/live/*/fullchain.pem /data/cert.pem
-cp -f /etc/letsencrypt/live/*/privkey.pem /data/key.pem
+cp -f /etc/letsencrypt/live/*/fullchain.pem /tootik-cfg/https-cert.pem
+cp -f /etc/letsencrypt/live/*/privkey.pem /tootik-cfg/https-key.pem
 EOF
 chmod 755 /etc/letsencrypt/renewal-hooks/post/tootik.sh
 ```
@@ -57,27 +57,30 @@ tootik monitors these files for changes and should restart its HTTPS listener au
 
 ```
 openssl ecparam -name prime256v1 -genkey -out /tmp/ec.pem
-openssl req -new -x509 -key /tmp/ec.pem -sha256 -nodes -subj "/CN=$domain" -out /data/gemini-cert.pem -keyout /data/gemini-key.pem -days 3650
+openssl req -new -x509 -key /tmp/ec.pem -sha256 -nodes -subj "/CN=$domain" -out /tootik-cfg/gemini-cert.pem -keyout /tootik-cfg/gemini-key.pem -days 3650
 ```
 
 7. Download the [Garden Fence](https://github.com/gardenfence/blocklist) blocklist:
 
 ```
-curl -L https://github.com/gardenfence/blocklist/raw/main/gardenfence-mastodon.csv > /data/gardenfence-mastodon.csv
+curl -L https://github.com/gardenfence/blocklist/raw/main/gardenfence-mastodon.csv > /tootik-cfg/gardenfence-mastodon.csv
 ```
 
-8. Run tootik:
+8. Create a separate directory for the tootik database and run tootik:
 
 ```
-chown -R 1000:1000 /data
+mkdir /tootik-data
+chown -R 1000:1000 /tootik-cfg /tootik-data
 apt install podman
-podman run --rm -p 443:8443 -p 1965:8965 -p 70:8070 -p 79:8079 -i -v /data:/data -w /data ghcr.io/dimkr/tootik:latest -domain $domain -blocklist gardenfence-mastodon.csv 
+podman run --rm -p 443:8443 -p 1965:8965 -p 70:8070 -p 79:8079 -v /tootik-cfg:/tootik-cfg -v /tootik-data:/tootik-data ghcr.io/dimkr/tootik:latest -domain $domain -blocklist /tootik-cfg/gardenfence-mastodon.csv -cert /tootik-cfg/https-cert.pem -key /tootik-cfg/https-key.pem -gemcert /tootik-cfg/gemini-cert.pem -gemkey /tootik-cfg/gemini-key.pem -db /tootik-data/db.sqlite3
 ```
 
 To disable Gopher support, drop `-p 70:8070`.
 To disable Finger support, drop `-p 79:8079`.
 
 To use a development build of tootik instead of a release, replace `ghcr.io/dimkr/tootik:latest` with `ghcr.io/dimkr/tootik:edge`. Use `latest` if unsure and remember which one you used, because it's not a good idea to switch from `edge` to `latest` later (i.e. a fresh development build of tootik can change the database schema and make it incompatible with the latest release).
+
+We use a separate directory for the database because tootik monitors the directory that contains the HTTPS certificate and the directory that contains the blocklist for changes, so it can reload these files when they get replaced or modified. The database changes often, so putting the database in the same directory as the files tootik monitors for changes can result in many wakeups and increased CPU usage.
 
 **tootik writes logs to stderr. Keep this shell open for troubleshooting purposes, and continue in another.**
 
@@ -121,7 +124,7 @@ Description=tootik
 After=network.target
 
 [Service]
-ExecStart=podman run --rm -p 443:8443 -p 1965:8965 -p 70:8070 -p 79:8079 -i -v /data:/data -w /data ghcr.io/dimkr/tootik:latest -domain $domain -blocklist gardenfence-mastodon.csv
+ExecStart=podman run --rm -p 443:8443 -p 1965:8965 -p 70:8070 -p 79:8079 -v /tootik-cfg:/tootik-cfg -v /tootik-data:/tootik-data ghcr.io/dimkr/tootik:latest -domain $domain -blocklist /tootik-cfg/gardenfence-mastodon.csv -cert /tootik-cfg/https-cert.pem -key /tootik-cfg/https-key.pem -gemcert /tootik-cfg/gemini-cert.pem -gemkey /tootik-cfg/gemini-key.pem -db /tootik-data/db.sqlite3
 Restart=always
 
 [Install]
