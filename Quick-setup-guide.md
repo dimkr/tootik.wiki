@@ -168,7 +168,13 @@ systemctl restart tootik
 
 ## Running tootik without a container
 
-Assuming tootik is under PATH:
+A prebuilt static executable of the latest release can be obtained using:
+
+```
+curl -L https://github.com/dimkr/tootik/releases/latest/download/tootik -o /usr/local/bin/tootik
+```
+
+Then, to run this static executable as an unprivileged user:
 
 ```
 useradd -mr tootik
