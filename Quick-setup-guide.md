@@ -4,7 +4,7 @@ To install tootik, you need to:
 
 * Get a server and point a domain to it
 * Generate a valid HTTPS certificate (we're using a free [Let's Encrypt](https://letsencrypt.org/) certificate) and a Gemini certificate
-* Manually run tootik on your server (we're using a [prebuilt](https://github.com/dimkr/tootik/pkgs/container/tootik) image)
+* Manually run tootik on your server (we're using a prebuilt static executable)
 * Verify that the Gemini frontend is accessible and works
 * Verify that federation works in both directions
 * Stop tootik and configure your machine to keep it running at all times
@@ -66,19 +66,18 @@ openssl req -new -x509 -key /tmp/ec.pem -sha256 -nodes -subj "/CN=$domain" -out 
 curl -L https://github.com/gardenfence/blocklist/raw/main/gardenfence-mastodon.csv > /tootik-cfg/gardenfence-mastodon.csv
 ```
 
-8. Create a separate directory for the tootik database and run tootik:
+8. Create an unprivileged user and a separate directory for the tootik database, then download tootik and run it:
 
 ```
 mkdir /tootik-data
-chown -R 1000:1000 /tootik-cfg /tootik-data
-apt install podman
-podman run --rm -p 443:8443 -p 1965:8965 -p 70:8070 -p 79:8079 -v /tootik-cfg:/tootik-cfg -v /tootik-data:/tootik-data ghcr.io/dimkr/tootik:latest -domain $domain -blocklist /tootik-cfg/gardenfence-mastodon.csv -cert /tootik-cfg/https-cert.pem -key /tootik-cfg/https-key.pem -gemcert /tootik-cfg/gemini-cert.pem -gemkey /tootik-cfg/gemini-key.pem -db /tootik-data/db.sqlite3
+useradd -mr tootik
+chown -R tootik:tootik /tootik-cfg /tootik-data
+curl -L https://github.com/dimkr/tootik/releases/latest/download/tootik -o /usr/local/bin/tootik
+tootik -domain $domain -addr :443 -gemaddr :1965 -gopheraddr :70 -fingeraddr :79 -blocklist /tootik-cfg/gardenfence-mastodon.csv -cert /tootik-cfg/https-cert.pem -key /tootik-cfg/https-key.pem -gemcert /tootik-cfg/gemini-cert.pem -gemkey /tootik-cfg/gemini-key.pem -db /tootik-data/db.sqlite3
 ```
 
 To disable Gopher support, drop `-p 70:8070`.
 To disable Finger support, drop `-p 79:8079`.
-
-To use a development build of tootik instead of a release, replace `ghcr.io/dimkr/tootik:latest` with `ghcr.io/dimkr/tootik:edge`. Use `latest` if unsure and remember which one you used, because it's not a good idea to switch from `edge` to `latest` later (i.e. a fresh development build of tootik can change the database schema and make it incompatible with the latest release).
 
 We use a separate directory for the database because tootik monitors the directory that contains the HTTPS certificate and the directory that contains the blocklist for changes, so it can reload these files when they get replaced or modified. The database changes often, so putting the database in the same directory as the files tootik monitors for changes can result in many wakeups and increased CPU usage.
 
@@ -124,7 +123,11 @@ Description=tootik
 After=network.target
 
 [Service]
-ExecStart=podman run --rm -p 443:8443 -p 1965:8965 -p 70:8070 -p 79:8079 -v /tootik-cfg:/tootik-cfg -v /tootik-data:/tootik-data ghcr.io/dimkr/tootik:latest -domain $domain -blocklist /tootik-cfg/gardenfence-mastodon.csv -cert /tootik-cfg/https-cert.pem -key /tootik-cfg/https-key.pem -gemcert /tootik-cfg/gemini-cert.pem -gemkey /tootik-cfg/gemini-key.pem -db /tootik-data/db.sqlite3
+ExecStart=tootik -domain $domain -addr :443 -gemaddr :1965 -gopheraddr :70 -fingeraddr :79 -blocklist /tootik-cfg/gardenfence-mastodon.csv -cert /tootik-cfg/https-cert.pem -key /tootik-cfg/https-key.pem -gemcert /tootik-cfg/gemini-cert.pem -gemkey /tootik-cfg/gemini-key.pem -db /tootik-data/db.sqlite3
+User=tootik
+Group=tootik
+AmbientCapabilities=CAP_NET_BIND_SERVICE
+NoNewPrivileges=true
 Restart=always
 
 [Install]
@@ -156,47 +159,13 @@ systemctl start tootik
 To check the tootik version:
 
 ```
-podman run --rm ghcr.io/dimkr/tootik:latest -version
+tootik -version
 ```
 
 To update and restart tootik:
 
 ```
-podman pull ghcr.io/dimkr/tootik:latest
-systemctl restart tootik
-```
-
-## Running tootik without a container
-
-For development and debugging, you might find it easier to run tootik directly on the host, without a container. This makes it easier to build tootik with changes you want to test, then deploy the changes by uploading a single executable to the server.
-
-Go get started, a prebuilt static executable of the latest release can be obtained using:
-
-```
+systemctl stop tootik
 curl -L https://github.com/dimkr/tootik/releases/latest/download/tootik -o /usr/local/bin/tootik
-```
-
-Then, to run this static executable as an unprivileged user:
-
-```
-useradd -mr tootik
-chown -R tootik:tootik /tootik-cfg /tootik-data
-cat << EOF > /etc/systemd/system/tootik.service
-[Unit]
-Description=tootik
-After=network.target
-
-[Service]
-ExecStart=tootik -domain $domain -addr :443 -gemaddr :1965 -gopheraddr :70 -fingeraddr :79 -blocklist /tootik-cfg/gardenfence-mastodon.csv -cert /tootik-cfg/https-cert.pem -key /tootik-cfg/https-key.pem -gemcert /tootik-cfg/gemini-cert.pem -gemkey /tootik-cfg/gemini-key.pem -db /tootik-data/db.sqlite3
-User=tootik
-Group=tootik
-AmbientCapabilities=CAP_NET_BIND_SERVICE
-NoNewPrivileges=true
-Restart=always
-
-[Install]
-WantedBy=multi-user.target
-EOF
-systemctl daemon-reload
-systemctl restart tootik
+systemctl start tootik
 ```
