@@ -162,6 +162,14 @@ To check the tootik version:
 tootik -version
 ```
 
+To disable new user registration, add `-closed` to the tootik command-line in `ExecStart` and restart it:
+
+```
+sed -i 's/^ExecStart=.*/& -closed/' /etc/systemd/system/tootik.service
+systemctl daemon-reload
+systemctl restart tootik
+```
+
 To update and restart tootik:
 
 ```
