@@ -96,7 +96,7 @@ Output should contain:
 < location: gemini://$domain
 ```
 
-If `curl` times out, check your machine's firewall: port 443 is probably blocked.
+If `curl` times out, check your server's firewall: port 443 is probably blocked.
 
 10. Verify that tootik is accessible from a remote machine over Gemini, with any Gemini client.
 
