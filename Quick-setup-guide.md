@@ -83,7 +83,7 @@ We use a separate directory for the database because tootik monitors the directo
 
 **tootik writes logs to stderr. Keep this shell open for troubleshooting purposes, and continue in another.**
 
-9. Verify that tootik is accessible over HTTPS:
+9. From a remote machine, verify that tootik is accessible over HTTPS:
 
 ```
 curl -v https://$domain
@@ -96,7 +96,9 @@ Output should contain:
 < location: gemini://$domain
 ```
 
-10. Verify that tootik is accessible over Gemini, with any Gemini client.
+If `curl` times out, check your machine's firewall: port 443 is probably blocked.
+
+10. Verify that tootik is accessible from a remote machine over Gemini, with any Gemini client.
 
 If you have a graphical web browser and a Gemini client that configures itself as the default handler for gemini:// URLs, opening https://$domain through the web browser should display a popup that asks you to use the Gemini client instead. Otherwise, fire up your Gemini client and navigate to gemini://$domain.
 
