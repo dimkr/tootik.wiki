@@ -172,7 +172,7 @@ systemctl daemon-reload
 systemctl restart tootik
 ```
 
-To disable HTTPS and make tootik speak HTTP instead (useful if tootik is behind a HTTPS reverse proxy), add `-plain` to the tootik command-line in `ExecStart` and restart it:
+To disable HTTPS and make tootik speak HTTP instead (useful if you wish to run tootik behind a HTTPS reverse proxy), add `-plain` to the tootik command-line in `ExecStart` and restart it:
 
 ```
 sed -i 's/^ExecStart=.*/& -plain/' /etc/systemd/system/tootik.service
