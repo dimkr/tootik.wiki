@@ -180,6 +180,16 @@ systemctl daemon-reload
 systemctl restart tootik
 ```
 
+To view and change tootik configuration defaults:
+
+```
+tootik -dumpcfg > /tootik-cfg/cfg.json
+# edit /tootik-cfg/cfg.json
+sed -i 's~^ExecStart=.*~& -cfg /tootik-cfg/cfg.json~' /etc/systemd/system/tootik.service
+systemctl daemon-reload
+systemctl restart tootik
+```
+
 To update and restart tootik:
 
 ```
