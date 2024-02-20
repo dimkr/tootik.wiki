@@ -5,4 +5,4 @@
    * If tootik runs on `example.com` with `-addr 127.0.0.1:8080 -plain` with a reverse proxy on port 443, pass `-domain example.com`
    * If tootik runs on `example.com` with `-addr 127.0.0.1:8080 -plain` with a reverse proxy on port 8443, pass `-domain example.com:8443`
 * Forward requests from the reverse proxy to tootik.
-   * Preserve the `Signature` header when forwarding POST requests to `/inbox/$user`, otherwise tootik cannot validate incoming requests
+   * Preserve the `Signature` and `Collection-Synchronization` headers when forwarding POST requests to `/inbox/$user`, otherwise tootik cannot validate incoming requests
